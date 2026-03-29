@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Entregar Pacote</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #F0F4FF;
+    --white: #FFFFFF;
+    --blue: #2563EB;
+    --blue-light: #EEF3FF;
+    --blue-dark: #1D4ED8;
+    --green: #16A34A;
+    --green-light: #F0FDF4;
+    --orange: #EA580C;
+    --orange-light: #FFF7ED;
+    --red: #DC2626;
+    --text: #111827;
+    --muted: #6B7280;
+    --border: #E5E9F5;
+    --shadow: 0 4px 24px rgba(37,99,235,0.10);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--blue);
+    padding: 20px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 0; right: 0;
+    height: 40px;
+    background: var(--bg);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .header-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { font-size: 18px; font-weight: 700; }
+  .header-sub { color: rgba(255,255,255,0.7); font-size: 13px; }
+
+  /* ── STEPS ── */
+  .steps-bar {
+    max-width: 480px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .step-dot.done     { background: var(--green); color: white; }
+  .step-dot.active   { background: var(--blue); color: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
+  .step-dot.inactive { background: white; color: var(--muted); border: 2px solid var(--border); }
+  .step-line {
+    flex: 1; height: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-line.done { background: var(--green); }
+
+  .step-labels {
+    max-width: 480px;
+    margin: 8px auto 0;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .step-label { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; width: 32px; }
+  .step-label.active { color: var(--blue); }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 480px;
+    margin: 24px auto 0;
+    padding: 0 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    animation: slideUp 0.35s ease both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .card-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  /* ── FIELD ── */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+  .field select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 44px; }
+
+  /* ── MORADOR SELECIONADO (sem dados privados) ── */
+  .morador-card {
+    background: var(--blue-light);
+    border: 2px solid var(--blue);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: slideUp 0.2s ease;
+  }
+  .morador-avatar {
+    width: 48px; height: 48px;
+    background: var(--blue);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: white;
+    flex-shrink: 0;
+  }
+  .morador-nome { font-size: 16px; font-weight: 700; }
+  .morador-apto { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── TAMANHOS ── */
+  .tamanhos {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .tamanho-btn {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 8px;
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .tamanho-btn:hover { border-color: var(--blue); background: var(--blue-light); }
+  .tamanho-btn.selected {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: white;
+  }
+  .tamanho-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+  .tamanho-label { font-size: 13px; font-weight: 700; display: block; }
+  .tamanho-dims { font-size: 11px; opacity: 0.7; display: block; margin-top: 2px; }
+
+  /* ── ESPAÇOS GRID ── */
+  .espacos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .espaco-btn {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+    text-align: left;
+    position: relative;
+  }
+  .espaco-btn:disabled { opacity: 0.4; cursor: not-allowed; background: #f9fafb; }
+  .espaco-btn:not(:disabled):hover { border-color: var(--blue); background: var(--blue-light); }
+  .espaco-btn.selected { border-color: var(--blue); background: var(--blue); color: white; }
+  .espaco-num { font-size: 18px; font-weight: 800; display: block; }
+  .espaco-status { font-size: 11px; font-weight: 600; display: block; margin-top: 4px; }
+  .espaco-status.livre { color: var(--green); }
+  .espaco-status.ocupado { color: var(--red); }
+  .espaco-btn.selected .espaco-status { color: rgba(255,255,255,0.8); }
+
+  /* ── CÂMERA ── */
+  .camera-area {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f9fafb;
+    position: relative;
+  }
+  .camera-preview {
+    width: 100%; aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+  }
+  #videoEl {
+    width: 100%; aspect-ratio: 4/3;
+    object-fit: cover;
+    display: none;
+  }
+  .camera-placeholder {
+    aspect-ratio: 4/3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .camera-placeholder-icon { font-size: 48px; }
+  .camera-placeholder-text { font-size: 14px; font-weight: 600; }
+  .camera-placeholder-sub  { font-size: 12px; }
+
+  .foto-preview { display: none; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+
+  .btn-camera {
+    width: 100%;
+    padding: 14px;
+    background: var(--text);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-camera:hover { background: #374151; }
+  .btn-camera.capturing { background: var(--red); }
+  .btn-retake {
+    width: 100%;
+    padding: 12px;
+    background: white;
+    color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+
+  /* ── BTN PRINCIPAL ── */
+  .btn-main {
+    width: 100%;
+    padding: 18px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.35);
+  }
+  .btn-main:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 6px 28px rgba(37,99,235,0.4); }
+  .btn-main:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-main.green { background: var(--green); box-shadow: 0 4px 20px rgba(22,163,74,0.35); }
+  .btn-main.green:hover { background: #15803d; box-shadow: 0 6px 28px rgba(22,163,74,0.4); }
+
+  .btn-back {
+    width: 100%;
+    padding: 14px;
+    background: white;
+    color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { color: var(--text); border-color: #d1d5db; }
+
+  /* ── RESUMO ── */
+  .resumo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .resumo-item:last-child { border-bottom: none; }
+  .resumo-key { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .resumo-val { font-size: 15px; font-weight: 700; text-align: right; max-width: 60%; }
+
+  /* ── AVISO ── */
+  .aviso {
+    background: var(--orange-light);
+    border: 1.5px solid #FED7AA;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--orange);
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .aviso-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* ── SUCESSO ── */
+  .success-screen {
+    text-align: center;
+    padding: 40px 24px;
+    display: none;
+  }
+  .success-circle {
+    width: 96px; height: 96px;
+    background: var(--green-light);
+    border: 3px solid var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    margin: 0 auto 24px;
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop {
+    0%  { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100%{ transform: scale(1); opacity: 1; }
+  }
+  .success-title { font-size: 26px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+  .success-sub   { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
+  .codigo-box {
+    background: var(--blue-light);
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+  .codigo-label { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .codigo-val   { font-size: 28px; font-weight: 800; color: var(--blue); letter-spacing: 0.08em; }
+
+  /* ── SPINNER ── */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  canvas { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📦</div>
+      <span class="logo-text">Entregar Pacote</span>
+    </div>
+    <div class="header-sub">Condomínio — Siga os passos abaixo</div>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="steps-bar">
+  <div class="step-dot active" id="dot1">1</div>
+  <div class="step-line" id="line12"></div>
+  <div class="step-dot inactive" id="dot2">2</div>
+  <div class="step-line" id="line23"></div>
+  <div class="step-dot inactive" id="dot3">3</div>
+  <div class="step-line" id="line34"></div>
+  <div class="step-dot inactive" id="dot4">4</div>
+</div>
+<div class="step-labels">
+  <span class="step-label active" id="lbl1">Morador</span>
+  <span class="step-label" id="lbl2">Espaço</span>
+  <span class="step-label" id="lbl3">Foto</span>
+  <span class="step-label" id="lbl4">Confirmar</span>
+</div>
+
+<div class="container">
+
+  <!-- ═══ STEP 1: MORADOR ═══ -->
+  <div id="step1">
+    <div class="card">
+      <div class="card-title">Para quem é o pacote?</div>
+      <div class="card-sub">Selecione o apartamento do destinatário</div>
+
+      <div class="field">
+        <label>Apartamento</label>
+        <select id="selectApto" onchange="selecionarMorador(this.value)">
+          <option value="">Toque para selecionar...</option>
+        </select>
+      </div>
+
+      <div id="moradorInfo" style="display:none">
+        <div class="morador-card">
+          <div class="morador-avatar" id="moradorAvatar"></div>
+          <div>
+            <div class="morador-nome" id="moradorNome"></div>
+            <div class="morador-apto" id="moradorApto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:0">
+      <label>Remetente (opcional)</label>
+      <input type="text" id="remetente" placeholder="Ex: Amazon, Correios..." />
+    </div>
+
+    <br>
+    <button class="btn-main" id="btn1" disabled onclick="goStep(2)">
+      Próximo →
+    </button>
+  </div>
+
+  <!-- ═══ STEP 2: TAMANHO + ESPAÇO ═══ -->
+  <div id="step2" style="display:none">
+    <div class="card">
+      <div class="card-title">Qual o tamanho do pacote?</div>
+      <div class="card-sub">Selecione o tamanho para ver os espaços disponíveis</div>
+
+      <div class="tamanhos">
+        <button class="tamanho-btn" onclick="selecionarTamanho('pequeno')">
+          <span class="tamanho-icon">📫</span>
+          <span class="tamanho-label">Pequeno</span>
+          <span class="tamanho-dims">até 40×15</span>
+        </button>
+        <button class="tamanho-btn" onclick="selecionarTamanho('medio')">
+          <span class="tamanho-icon">📦</span>
+          <span class="tamanho-label">Médio</span>
+          <span class="tamanho-dims">até 60×30</span>
+        </button>
+        <button class="tamanho-btn" onclick="selecionarTamanho('grande')">
+          <span class="tamanho-icon">🗃️</span>
+          <span class="tamanho-label">Grande</span>
+          <span class="tamanho-dims">até 70×40</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card" id="cardEspacos" style="display:none">
+      <div class="card-title">Escolha um espaço livre</div>
+      <div class="card-sub" id="espacosSub"></div>
+      <div class="espacos-grid" id="espacosGrid"></div>
+    </div>
+
+    <button class="btn-back" onclick="goStep(1)">← Voltar</button>
+    <button class="btn-main" id="btn2" disabled onclick="goStep(3)">Próximo →</button>
+  </div>
+
+  <!-- ═══ STEP 3: FOTO ═══ -->
+  <div id="step3" style="display:none">
+    <div class="card">
+      <div class="card-title">📸 Fotografe o pacote</div>
+      <div class="card-sub">Tire uma foto mostrando o pacote no espaço correto</div>
+
+      <div class="camera-area">
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <span class="camera-placeholder-icon">📷</span>
+          <span class="camera-placeholder-text">Nenhuma foto ainda</span>
+          <span class="camera-placeholder-sub">Toque em "Abrir Câmera" abaixo</span>
+        </div>
+        <video id="videoEl" autoplay playsinline></video>
+        <img class="foto-preview" id="fotoPreview" alt="Foto do pacote" />
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <button class="btn-camera" id="btnCamera" onclick="acaoCamera()">
+        📷 Abrir Câmera
+      </button>
+      <button class="btn-retake" id="btnRetake" style="display:none" onclick="tirarNovamente()">
+        🔄 Tirar novamente
+      </button>
+    </div>
+
+    <div class="aviso">
+      <span class="aviso-icon">ℹ️</span>
+      <span>A foto é obrigatória e serve como comprovante da entrega. Certifique-se que o pacote está bem visível.</span>
+    </div>
+
+    <button class="btn-back" onclick="goStep(2)">← Voltar</button>
+    <button class="btn-main" id="btn3" disabled onclick="goStep(4)">Próximo →</button>
+  </div>
+
+  <!-- ═══ STEP 4: CONFIRMAR ═══ -->
+  <div id="step4" style="display:none">
+    <div class="card">
+      <div class="card-title">✅ Confirmar entrega</div>
+      <div class="card-sub">Revise os dados antes de finalizar</div>
+
+      <div id="resumoItens"></div>
+    </div>
+
+    <div id="fotoResumoCard" class="card" style="display:none; padding:16px">
+      <div class="card-sub" style="margin-bottom:8px">📷 Foto do pacote</div>
+      <img id="fotoResumo" style="width:100%; border-radius:10px; object-fit:cover; aspect-ratio:4/3;" />
+    </div>
+
+    <div class="aviso">
+      <span class="aviso-icon">🔒</span>
+      <span>O morador será notificado automaticamente pelo sistema. Seus dados de contato são confidenciais.</span>
+    </div>
+
+    <button class="btn-back" onclick="goStep(3)">← Voltar</button>
+    <button class="btn-main green" id="btn4" onclick="finalizar()">
+      ✓ Confirmar Entrega
+    </button>
+  </div>
+
+  <!-- ═══ SUCESSO ═══ -->
+  <div class="card success-screen" id="successScreen">
+    <div class="success-circle">✓</div>
+    <div class="success-title">Entrega Registrada!</div>
+    <div class="success-sub">O morador foi notificado e a entrega foi salva com sucesso.</div>
+    <div class="codigo-box">
+      <div class="codigo-label">Código de comprovante</div>
+      <div class="codigo-val" id="codigoFinal"></div>
+    </div>
+    <button class="btn-main" onclick="reiniciar()">📦 Nova Entrega</button>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ──
+const N8N_WEBHOOK = "https://SEU_N8N/webhook/nova-encomenda";
+
+// ── DADOS GLOBAIS ──
+let moradores = [];
+let estado = {
+  moradorId: null,
+  moradorNome: null,
+  remetente: '',
+  tamanho: null,
+  espacoId: null,
+  espacoLabel: null,
+  fotoBase64: null,
+  streamAtivo: false,
+};
+
+const ESPACOS = {
+  pequeno: [
+    { id: 'P1', label: 'P1', disponivel: true  },
+    { id: 'P2', label: 'P2', disponivel: false },
+    { id: 'P3', label: 'P3', disponivel: true  },
+    { id: 'P4', label: 'P4', disponivel: true  },
+  ],
+  medio: [
+    { id: 'M1', label: 'M1', disponivel: true  },
+    { id: 'M2', label: 'M2', disponivel: true  },
+    { id: 'M3', label: 'M3', disponivel: false },
+    { id: 'M4', label: 'M4', disponivel: true  },
+  ],
+  grande: [
+    { id: 'G1', label: 'G1', disponivel: true  },
+    { id: 'G2', label: 'G2', disponivel: false },
+  ]
+};
+
+// ── CARREGAR MORADORES DO LOCALSTORAGE (importados pelo admin) ──
+function carregarMoradores() {
+  try {
+    const saved = localStorage.getItem('moradores_condominio');
+    if (saved) {
+      moradores = JSON.parse(saved);
+    } else {
+      // Dados de exemplo para demo
+      moradores = [
+        { id: '101', nome: 'João Silva',   bloco: 'A', apto: '101' },
+        { id: '102', nome: 'Maria Souza',  bloco: 'A', apto: '102' },
+        { id: '201', nome: 'Carlos Lima',  bloco: 'B', apto: '201' },
+        { id: '202', nome: 'Ana Ferreira', bloco: 'B', apto: '202' },
+        { id: '301', nome: 'Pedro Costa',  bloco: 'C', apto: '301' },
+      ];
+    }
+    const sel = document.getElementById('selectApto');
+    moradores.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `Apto ${m.apto}${m.bloco ? ' - Bloco ' + m.bloco : ''} — ${m.nome}`;
+      sel.appendChild(opt);
+    });
+  } catch(e) { console.error(e); }
+}
+
+// ── STEP NAVIGATION ──
+function goStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step' + i).style.display = i === n ? 'block' : 'none';
+    document.getElementById('successScreen').style.display = 'none';
+  }
+  pararStream();
+  atualizarSteps(n);
+  if (n === 4) montarResumo();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function atualizarSteps(atual) {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot' + i);
+    const lbl = document.getElementById('lbl' + i);
+    dot.className = 'step-dot ' + (i < atual ? 'done' : i === atual ? 'active' : 'inactive');
+    dot.textContent = i < atual ? '✓' : i;
+    if (lbl) lbl.className = 'step-label' + (i === atual ? ' active' : '');
+    if (i < 4) {
+      const line = document.getElementById('line' + i + (i+1));
+      if (line) line.className = 'step-line' + (i < atual ? ' done' : '');
+    }
+  }
+}
+
+// ── STEP 1: MORADOR ──
+function selecionarMorador(id) {
+  const m = moradores.find(x => x.id === id);
+  estado.moradorId = id || null;
+  estado.moradorNome = m ? m.nome : null;
+  const info = document.getElementById('moradorInfo');
+  if (m) {
+    document.getElementById('moradorAvatar').textContent = m.nome.charAt(0).toUpperCase();
+    document.getElementById('moradorNome').textContent = m.nome;
+    document.getElementById('moradorApto').textContent = `Apartamento ${m.apto}${m.bloco ? ' — Bloco ' + m.bloco : ''}`;
+    info.style.display = 'block';
+    document.getElementById('btn1').disabled = false;
+  } else {
+    info.style.display = 'none';
+    document.getElementById('btn1').disabled = true;
+  }
+}
+
+// ── STEP 2: TAMANHO + ESPAÇO ──
+function selecionarTamanho(t) {
+  estado.tamanho = t;
+  estado.espacoId = null;
+  estado.espacoLabel = null;
+  document.querySelectorAll('.tamanho-btn').forEach(b => b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  document.getElementById('btn2').disabled = true;
+
+  const card = document.getElementById('cardEspacos');
+  const sub  = document.getElementById('espacosSub');
+  const grid = document.getElementById('espacosGrid');
+  card.style.display = 'block';
+  const nomes = { pequeno: 'Pequenos (40×15 cm)', medio: 'Médios (60×30 cm)', grande: 'Grandes (70×40 cm)' };
+  sub.textContent = 'Espaços disponíveis — ' + nomes[t];
+  grid.innerHTML = '';
+  ESPACOS[t].forEach(e => {
+    const b = document.createElement('button');
+    b.className = 'espaco-btn' + (e.disponivel ? '' : '');
+    b.disabled = !e.disponivel;
+    b.innerHTML = `<span class="espaco-num">${e.label}</span><span class="espaco-status ${e.disponivel ? 'livre' : 'ocupado'}">${e.disponivel ? '● Livre' : '● Ocupado'}</span>`;
+    if (e.disponivel) b.onclick = () => selecionarEspaco(e.id, e.label, b);
+    grid.appendChild(b);
+  });
+}
+
+function selecionarEspaco(id, label, el) {
+  estado.espacoId = id;
+  estado.espacoLabel = label;
+  document.querySelectorAll('.espaco-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btn2').disabled = false;
+}
+
+// ── STEP 3: CÂMERA ──
+let cameraMode = 'idle'; // idle | streaming | captured
+
+async function acaoCamera() {
+  if (cameraMode === 'idle') {
+    await abrirCamera();
+  } else if (cameraMode === 'streaming') {
+    capturarFoto();
+  }
+}
+
+async function abrirCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const video = document.getElementById('videoEl');
+    video.srcObject = stream;
+    estado.streamAtivo = true;
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('fotoPreview').style.display = 'none';
+    video.style.display = 'block';
+    cameraMode = 'streaming';
+    const btn = document.getElementById('btnCamera');
+    btn.textContent = '📸 Tirar Foto';
+    btn.classList.add('capturing');
+  } catch(e) {
+    // Fallback: input file
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
+    input.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { usarFoto(ev.target.result); };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+}
+
+function capturarFoto() {
+  const video = document.getElementById('videoEl');
+  const canvas = document.getElementById('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  usarFoto(dataUrl);
+}
+
+function usarFoto(dataUrl) {
+  estado.fotoBase64 = dataUrl;
+  pararStream();
+  document.getElementById('cameraPlaceholder').style.display = 'none';
+  document.getElementById('videoEl').style.display = 'none';
+  const prev = document.getElementById('fotoPreview');
+  prev.src = dataUrl; prev.style.display = 'block';
+  cameraMode = 'captured';
+  const btn = document.getElementById('btnCamera');
+  btn.style.display = 'none';
+  document.getElementById('btnRetake').style.display = 'block';
+  document.getElementById('btn3').disabled = false;
+}
+
+function tirarNovamente() {
+  estado.fotoBase64 = null;
+  cameraMode = 'idle';
+  document.getElementById('fotoPreview').style.display = 'none';
+  document.getElementById('cameraPlaceholder').style.display = 'flex';
+  document.getElementById('btnCamera').style.display = 'flex';
+  document.getElementById('btnCamera').textContent = '📷 Abrir Câmera';
+  document.getElementById('btnCamera').classList.remove('capturing');
+  document.getElementById('btnRetake').style.display = 'none';
+  document.getElementById('btn3').disabled = true;
+}
+
+function pararStream() {
+  const video = document.getElementById('videoEl');
+  if (video.srcObject) {
+    video.srcObject.getTracks().forEach(t => t.stop());
+    video.srcObject = null;
+  }
+  estado.streamAtivo = false;
+}
+
+// ── STEP 4: RESUMO ──
+function montarResumo() {
+  const m = moradores.find(x => x.id === estado.moradorId);
+  const items = [
+    ['Morador',   `${m?.nome} — Apto ${m?.apto}`],
+    ['Remetente', document.getElementById('remetente').value || '—'],
+    ['Tamanho',   estado.tamanho ? estado.tamanho.charAt(0).toUpperCase() + estado.tamanho.slice(1) : '—'],
+    ['Espaço',    estado.espacoLabel || '—'],
+    ['Data/hora', new Date().toLocaleString('pt-BR')],
+  ];
+  estado.remetente = document.getElementById('remetente').value;
+  document.getElementById('resumoItens').innerHTML = items.map(([k,v]) =>
+    `<div class="resumo-item"><span class="resumo-key">${k}</span><span class="resumo-val">${v}</span></div>`
+  ).join('');
+  if (estado.fotoBase64) {
+    document.getElementById('fotoResumo').src = estado.fotoBase64;
+    document.getElementById('fotoResumoCard').style.display = 'block';
+  }
+}
+
+// ── FINALIZAR ──
+async function finalizar() {
+  const btn = document.getElementById('btn4');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  const codigo = 'ENC-' + Math.random().toString(36).substring(2,8).toUpperCase();
+  const m = moradores.find(x => x.id === estado.moradorId);
+
+  const payload = {
+    id: codigo,
+    moradorId: estado.moradorId,
+    moradorNome: estado.moradorNome,
+    apartamento: m?.apto,
+    bloco: m?.bloco,
+    remetente: estado.remetente,
+    tamanho: estado.tamanho,
+    espacoId: estado.espacoId,
+    espacoLabel: estado.espacoLabel,
+    fotoBase64: estado.fotoBase64,
+    dataEntrega: new Date().toISOString(),
+  };
+
+  // Salvar local
+  const enc = JSON.parse(localStorage.getItem('encomendas') || '[]');
+  enc.push({ ...payload, status: 'aguardando', fotoBase64: undefined });
+  localStorage.setItem('encomendas', JSON.stringify(enc));
+
+  // N8N
+  try {
+    await fetch(N8N_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      mode: 'no-cors',
+      body: JSON.stringify(payload),
+    });
+  } catch(_) {}
+
+  for (let i = 1; i <= 4; i++) document.getElementById('step' + i).style.display = 'none';
+  document.getElementById('codigoFinal').textContent = codigo;
+  document.getElementById('successScreen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function reiniciar() {
+  estado = { moradorId: null, moradorNome: null, remetente: '', tamanho: null, espacoId: null, espacoLabel: null, fotoBase64: null, streamAtivo: false };
+  document.getElementById('selectApto').value = '';
+  document.getElementById('moradorInfo').style.display = 'none';
+  document.getElementById('remetente').value = '';
+  document.getElementById('btn1').disabled = true;
+  document.getElementById('successScreen').style.display = 'none';
+  goStep(1);
+}
+
+// ── INIT ──
+carregarMoradores();
+</script>
+</body>
+</html>
